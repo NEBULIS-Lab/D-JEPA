@@ -1,0 +1,16 @@
+.method-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,28px);margin:28px 0}
+.method-pair>.paper-artwork{min-width:0;margin:0;display:flex;flex-direction:column}
+.method-pair>.paper-artwork>a{flex:1;display:grid;align-content:center}
+.paper-artwork>a,.figure-strip a,.diagnostic-panel>a{cursor:zoom-in}
+.figure-strip .vector-drawing{border-radius:12px;overflow:hidden}
+.vector-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,1500px);max-width:96vw;max-height:94dvh;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+.vector-dialog::backdrop{background:rgba(15,14,21,.78)}
+.vector-head,.vector-tools,.vector-steps{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.vector-head{justify-content:space-between;padding:.85rem 1rem}
+.vector-head h2{margin:0;font-size:1rem;letter-spacing:normal}
+.vector-dialog button{font:inherit;font-size:.85rem;color:var(--ink);background:var(--card);padding:.4rem .68rem;border:1px solid var(--line);border-radius:2rem;cursor:pointer}
+.vector-dialog button:focus-visible,.vector-dialog button[aria-pressed=true]{outline:2px solid var(--link);outline-offset:1px}
+.vector-steps:not(:empty){padding:0 1rem .8rem}
+.vector-scroll{overflow:auto;max-height:70dvh;background:white;overscroll-behavior:contain}
+.vector-frame{margin-inline:auto}
+@media(max-width:650px){.method-pair{grid-template-columns:1fr}.vector-scroll{max-height:60dvh}}
