@@ -15,6 +15,8 @@
   }
  }
  function scene(svg,active){
+  svg.toggleAttribute('data-focused',active>=0);
+  for(const region of svg.querySelectorAll('[data-focus-step]'))region.classList.toggle('current',Number(region.dataset.focusStep)===active);
   for(const g of svg.querySelectorAll('[data-part]')){
    const n=Number(g.dataset.part);g.classList.toggle('lit',active===n&&n>=0);g.classList.toggle('rest',active>=0&&n>=0&&n!==active);
   }
@@ -26,7 +28,7 @@
   const n=svg.querySelectorAll('[data-stage]').length;let i=0,timer,deadline,remaining,paused=false,finished=false;
   const stop=()=>{clearTimeout(timer);finished=true;svg.removeAttribute('data-held');scene(svg,-1);select(-1);finish()};
   const arm=()=>{deadline=performance.now()+remaining;timer=setTimeout(next,remaining)};
-  const next=()=>{if(i>=n){stop();return}scene(svg,i);select(i++);remaining=2350;arm()};
+  const next=()=>{if(i>=n){stop();return}scene(svg,i);select(i++);remaining=2750;arm()};
   stop.toggle=()=>{if(finished||!n)return false;paused=!paused;svg.toggleAttribute('data-held',paused);
    if(paused){clearTimeout(timer);remaining=Math.max(0,deadline-performance.now())}else arm();return paused};
   if(!prefers.matches){if(!n)animateMarks(svg);else next()}

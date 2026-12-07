@@ -3,6 +3,28 @@
 (() => {
  const {E}=DJNative;
  let serial=0;
+ // Focus windows in the original viewBox coordinates. A single luminance mask
+ // fades the finished drawing, so layered fills, glyphs and photos stay together.
+ const windows={
+  overview:[[[21,15,280,296]],[[309,15,496,296]],[[814,15,229,296]],[[6,340,1047,379]]],
+  alignment:[[[4,4,614,129]],[[4,145,266,428]],[[286,145,331,428]],[[639,15,271,203],[649,251,151,311]],[[809,251,96,273]]],
+  composition:[[[13,40,349,251]],[[375,40,357,285]],[[375,335,357,112]],[[13,301,347,146]],[[6,466,734,113]]],
+  representation:[[[14,47,222,338]],[[259,47,246,338]],[[541,46,128,222]],[[684,46,167,222]],[[617,311,369,74]]]
+ };
+ // Text on bright tokens must use dark ink even in night mode. A few white
+ // source glyphs are exceptions in the other direction (ochre badge / arrow).
+ function nightInk(id,stage,x,y,rotation,label){
+  if(id==='alignment'){
+   if(stage===0&&x<250&&label==='···')return 'deep';
+   if(stage===2&&x>540&&x<580&&y>424&&y<443)return 'deep';
+   if(stage===3&&y>546&&x<790)return 'deep';
+  }
+  if(id==='composition'){
+   if(stage===2&&x>610&&x<632&&label==='4')return 'deep';
+   if(rotation===180||(stage===4&&x<30&&label==='3'))return 'bright';
+  }
+  return '';
+ }
  // Each beat belongs to a label in the original plate. Delays follow the
  // computation, not the (often unrelated) paint order of the PDF.
  const beats={
@@ -24,9 +46,13 @@
   }return 'var(--c'+c.slice(1)+')'};
   icons.forEach(([iw,ih,paths],i)=>{const group=E(defs,'symbol',{id:uid+'icon'+i,viewBox:'0 0 '+iw+' '+ih,preserveAspectRatio:'none'});
     paths.forEach(([c,a,d])=>E(group,'path',{d,fill:paint(c),opacity:a}))});
-  let previous=-2,parent=s;
+  const art=E(s,'g',{class:'diagram-art'}),maskId=uid+'focus';
+  const mask=E(defs,'mask',{id:maskId,maskUnits:'userSpaceOnUse',x:0,y:0,width:w,height:h,style:'mask-type:luminance'});
+  E(mask,'rect',{width:w,height:h,class:'focus-floor'});
+  art.style.setProperty('--stage-mask','url(#'+maskId+')');
+  let previous=-2,parent=art;
   ops.forEach(([kind,stage,...z],i)=>{
-   if(stage!==previous){parent=E(s,'g',{'data-part':stage});previous=stage}
+   if(stage!==previous){parent=E(art,'g',{'data-part':stage});previous=stage}
    const [a,b,c,d,e,f,g,j]=z;
    const pulse=()=>{const [x,y]=a.slice(1).match(/-?[\d.]+/g).slice(0,2).map(Number);
     const along=(id==='composition'&&stage===4)?x/w:(id==='alignment'&&stage===3)?1-y/h:y/h;
@@ -53,7 +79,7 @@
    if(kind==='text'){
     const serif=/Cambria|Times|Math/i.test(e),family=serif?'Cambria Math, STIX Two Math, Georgia, serif':'Arial, Liberation Sans, sans-serif';
     const rgb=f.match(/\w\w/g).map(x=>parseInt(x,16)),tinted=Math.max(...rgb)-Math.min(...rgb)>36;
-    E(parent,'text',{transform:'translate('+a+' '+b+') rotate('+c+')',x:g.join(' '),y:0,'font-family':family,'font-size':d,'font-weight':/bold/i.test(e)?700:400,'font-style':/italic/i.test(e)?'italic':'normal',style:'white-space:pre;--source-ink:'+f,class:tinted?'tinted-label':Math.max(...rgb)<165?'paper-label':'',fill:paint(f)},j);
+    E(parent,'text',{transform:'translate('+a+' '+b+') rotate('+c+')',x:g.join(' '),y:0,'font-family':family,'font-size':d,'font-weight':/bold/i.test(e)?700:400,'font-style':/italic/i.test(e)?'italic':'normal',style:'white-space:pre;--source-ink:'+f,class:tinted?'tinted-label':Math.max(...rgb)<165?'paper-label':'','data-night-ink':nightInk(id,stage,a,b,c,j),fill:paint(f)},j);
     const chain=beats[id][stage]||[],beat=chain.findIndex(test=>test.test(j));
     if(beat>=0&&c===0){const width=Math.max(d*.5,g[g.length-1]+d*.44);
      E(parent,'path',{d:'M'+a+' '+(b+d*.19)+'h'+width,pathLength:1,class:'operation-beat',style:'--beat:'+Math.round(180+beat*1120/Math.max(1,chain.length-1))+'ms','aria-hidden':'true'})}
@@ -76,7 +102,7 @@
     const q=E(parent,'svg',{x:a,y:b,width:c,height:d,viewBox:e==='relations'?'0 0 194 48':'0 0 130 21',overflow:'visible'});
     const line=(path,col,width=.7,extra={})=>E(q,'path',{d:path,fill:'none',stroke:paint(col),'stroke-width':width,...extra});
     const shape=(path,col,st)=>E(q,'path',{d:path,fill:paint(col),stroke:paint(st),'stroke-width':.55});
-    const label=(x,y,t,size=6.4)=>E(q,'text',{x,y,'font-size':size,'text-anchor':'middle','font-family':'Arial, sans-serif',fill:paint('#22212a')},t);
+    const label=(x,y,t,size=6.4)=>E(q,'text',{x,y,'font-size':size,'text-anchor':'middle','font-family':'Arial, sans-serif',class:'paper-label',fill:paint('#22212a')},t);
     if(e==='relations'){
      [[1,'Frozen','#cbd3df','#8795a7'],[51,'Trainable','#dea9e0','#b464be'],[100,'Projection','#dea9e0','#b464be']].forEach(([x,t,col,st],i)=>{
       shape('M'+x+' 10l7 -5h30l-7 5Z',col,st);shape('M'+(x+30)+' 10l7 -5v24l-7 5Z',col,st);
@@ -101,8 +127,14 @@
     E(parent,'path',{d:a,fill:'url(#'+ref+')'})
    }
   });
+  const outlines=E(s,'g',{'aria-hidden':'true',class:'focus-edges','pointer-events':'none'});
+  windows[id].forEach((regions,step)=>regions.forEach(([x,y,width,height])=>{
+   const bounds={x,y,width,height,rx:8,'data-focus-step':step};
+   E(mask,'rect',{...bounds,fill:'white'});
+   E(outlines,'rect',{...bounds,'vector-effect':'non-scaling-stroke'});
+  }));
   const vars=dark=>[...colors].map(([c,night])=>'--c'+c.slice(1)+':'+(dark?night:c)).join(';');
-  E(defs,'style',{},'#'+uid+'{'+vars(false)+'}:root[data-theme="dark"] #'+uid+'{'+vars(true)+'}:root[data-theme="dark"] #'+uid+' .tinted-label{fill:color-mix(in srgb,var(--source-ink) 58%,white)}');
+  E(defs,'style',{},'#'+uid+'{'+vars(false)+'}:root[data-theme="dark"] #'+uid+'{'+vars(true)+'}');
   return s;
  }
  window.DJNative.diagram=measured;
