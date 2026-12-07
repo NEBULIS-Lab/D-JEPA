@@ -15,6 +15,9 @@
   }
  }
  function scene(svg,active){
+  for(const g of svg.querySelectorAll('[data-part]')){
+   const n=Number(g.dataset.part);g.classList.toggle('lit',active===n&&n>=0);g.classList.toggle('rest',active>=0&&n>=0&&n!==active);
+  }
   for(const [i,g] of [...svg.querySelectorAll('[data-stage]')].entries()){
    g.classList.toggle('lit',i===active);g.classList.toggle('rest',active>=0&&i!==active);
   }
