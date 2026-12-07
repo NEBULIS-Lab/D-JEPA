@@ -64,6 +64,45 @@ def rgb(v):
     return "#%02x%02x%02x" % tuple(int(round(x)) for x in v[:3])
 
 
+def push_scene(im):
+    """Visible silhouettes from the original simulator frame, including occlusion."""
+    colors=np.array([[255,255,255],[149,238,149],[146,164,183],[74,117,232]],dtype=float)
+    rgba=np.asarray(im.convert("RGBA"))
+    distance=np.stack([np.square(rgba[:,:,:3]-color).sum(axis=2) for color in colors])
+    labels=distance.argmin(axis=0)
+    labels[rgba[:,:,3]<128]=0
+    def simplify(points,tol):
+        if len(points)<3:return points
+        v=points[-1]-points[0];delta=points-points[0]
+        u=np.clip((delta@v)/max(1.,v@v),0,1)
+        errors=np.square(delta-u[:,None]*v).sum(axis=1)
+        k=int(np.argmax(errors))
+        if errors[k]<=tol*tol:return points[[0,-1]]
+        return np.vstack((simplify(points[:k+1],tol)[:-1],simplify(points[k:],tol)))
+    layers=[]
+    for role in range(1,4):
+        m=np.pad(labels==role,1)
+        edges=defaultdict(list)
+        for dy,dx,(ax,ay),(bx,by) in [(-1,0,(0,0),(1,0)),(0,1,(1,0),(1,1)),(1,0,(1,1),(0,1)),(0,-1,(0,1),(0,0))]:
+            yy,xx=np.nonzero(m & ~np.roll(m,(-dy,-dx),(0,1)))
+            for x,y in zip(xx-1,yy-1):edges[(x+ax,y+ay)].append((x+bx,y+by))
+        rings=[]
+        while edges:
+            start=cur=next(iter(edges));loop=[start]
+            while True:
+                nxt=edges[cur].pop()
+                if not edges[cur]:del edges[cur]
+                loop.append(nxt);cur=nxt
+                if cur==start:break
+            q=np.asarray(loop,dtype=float)
+            area=abs(np.sum(q[:-1,0]*q[1:,1]-q[1:,0]*q[:-1,1]))/2
+            if area<max(3,im.width**2*.00003):continue
+            q=simplify(q,max(.72,im.width/700))
+            rings.append("M"+"L".join(f"{n(x)} {n(y)}" for x,y in q[:-1])+"Z")
+        layers.append("".join(rings))
+    return [im.width,im.height,layers]
+
+
 def vector_icon(im):
     # Trace only a single illustration primitive (lock, token, taper, etc.).
     im = im.convert("RGBA")
@@ -166,8 +205,11 @@ def build(name):
                 if name=="overview" and (im.size==(537,83) or im.size==(790,205)):
                     emit("mini",bl["bbox"],n(x),n(y),n(X-x),n(Y-y),"relations" if im.width==790 else "writeback")
                     return
-                observation = name=="overview" and ((y<300 and x<300 and im.width==im.height) or
-                              (y>390 and im.height>100 and im.width>100))
+                if name=="overview" and y<300 and x<300 and im.width==im.height and im.width>100:
+                    cut=[v for v in clips if v and v[1][0]>=0 and v[1][2]<=W and v[1][3]-v[1][1]<H*.4]
+                    emit("pusht",bl["bbox"],n(x),n(y),n(X-x),n(Y-y),push_scene(im),cut[-1][0] if cut else "")
+                    return
+                observation = name=="overview" and y>390 and im.height>100 and im.width>100
                 if (name=="alignment" and im.width in (247,249) and im.height==212) or observation:
                     dest=("overview-frame-"+str(bl["number"]) if observation else "architecture-"+("context" if x<100 else "goal"))+".webp"
                     im.thumbnail((320,320))
