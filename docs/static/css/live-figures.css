@@ -1,16 +1,32 @@
-.method-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,28px);margin:28px 0}
+
+.vector-picker{display:flex;align-items:center;justify-content:center;gap:1em;border-top:1px solid var(--line);padding:.5em 1em}
+.vector-picker[hidden]{display:none}.vector-readout{min-width:12ch;text-align:center;font-size:.85rem;font-variant-numeric:tabular-nums}
+.vector-frame .measure.inspected{filter:drop-shadow(0 0 2px var(--ours))}
+:is(.native-open,.vector-dialog){--td:#65778d;--lewm:#8095aa;--ours:#99529f;--axis:#716c78;--soft:#9983b3;--gold:#936319;--good:#47784d;--blue:#547c9b;--fail:#ab584e;--paper:var(--page)}
+:root[data-theme="dark"] :is(.native-open,.vector-dialog){--td:#a7bbd0;--lewm:#8a9eb2;--ours:#d89ade;--axis:#a69caf;--soft:#aa93c5;--gold:#e9b76b;--good:#98c796;--blue:#8fb5da;--fail:#f09586}
+.method-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin:28px 0}
 .method-pair>.paper-artwork{min-width:0;margin:0;display:flex;flex-direction:column}
-.method-pair>.paper-artwork>a{flex:1;display:grid;align-content:center}
-.paper-artwork>a,.figure-strip a,.diagnostic-panel>a{cursor:zoom-in}
-.figure-strip .vector-drawing{border-radius:12px;overflow:hidden}
-.vector-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,1500px);max-width:96vw;max-height:94dvh;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
-.vector-dialog::backdrop{background:rgba(15,14,21,.78)}
-.vector-head,.vector-tools,.vector-steps{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.method-pair .native-open{flex:1;display:grid;align-content:center}
+.paper-artwork,.diagnostic-plot-frame,.native-open,.vector-scroll,.vector-frame,.native-plot,.native-method{background:transparent}
+.native-open{border:0;padding:0;display:block;width:100%;color:var(--ink);cursor:zoom-in;text-align:initial;line-height:0}
+.native-open:focus-visible{outline:2px solid var(--ours);outline-offset:-2px;border-radius:9px}
+.native-plot,.native-method{display:block;width:100%;height:auto;overflow:visible;fill:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:normal}
+.paper-artwork>.native-open{padding:clamp(6px,1.1vw,16px)}
+.diagnostic-evidence .diagnostic-panel>figcaption{color:var(--ink)}
+.native-method g[data-stage]{transition:opacity .28s ease}
+.native-method g.rest{opacity:.53}
+.native-method .pulse{opacity:0;pointer-events:none}
+.native-method .lit .pulse{opacity:1;animation:dj-transfer 1.2s ease-in-out both}
+@keyframes dj-transfer{0%{stroke-dashoffset:10;opacity:0}18%{opacity:1}90%{opacity:.9}100%{stroke-dashoffset:-101;opacity:0}}
+.vector-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,1480px);max-width:96vw;max-height:94dvh;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 20px 90px #0005}
+.vector-dialog::backdrop{background:#100d18ad;backdrop-filter:blur(6px)}
+.vector-head,.vector-tools,.vector-steps{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 .vector-head{justify-content:space-between;padding:.85rem 1rem}
 .vector-head h2{margin:0;font-size:1rem;letter-spacing:normal}
-.vector-dialog button{font:inherit;font-size:.85rem;color:var(--ink);background:var(--card);padding:.4rem .68rem;border:1px solid var(--line);border-radius:2rem;cursor:pointer}
-.vector-dialog button:focus-visible,.vector-dialog button[aria-pressed=true]{outline:2px solid var(--link);outline-offset:1px}
-.vector-steps:not(:empty){padding:0 1rem .8rem}
-.vector-scroll{overflow:auto;max-height:70dvh;background:white;overscroll-behavior:contain}
+.vector-dialog button{font:inherit;font-size:.84rem;color:var(--ink);background:transparent;padding:.4rem .72rem;border:1px solid var(--line);border-radius:2rem;cursor:pointer}
+.vector-dialog button:focus-visible,.vector-dialog button[aria-pressed=true]{outline:2px solid var(--ours);outline-offset:0}
+.vector-steps:not(:empty){padding:0 1rem .85rem}
+.vector-scroll{overflow:auto;max-height:70dvh;overscroll-behavior:contain;border-top:1px solid var(--line);padding-block:8px}
 .vector-frame{margin-inline:auto}
-@media(max-width:650px){.method-pair{grid-template-columns:1fr}.vector-scroll{max-height:60dvh}}
+@media(max-width:650px){.method-pair{grid-template-columns:1fr}.vector-scroll{max-height:58dvh}.vector-head,.vector-steps:not(:empty){padding-inline:.7rem}.vector-steps button{font-size:.75rem}}
+@media(prefers-reduced-motion:reduce){.native-method .pulse{display:none}.native-method g[data-stage]{transition:none}}
