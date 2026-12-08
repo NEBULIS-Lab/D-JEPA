@@ -197,11 +197,11 @@
   },
   {
     "path": "static/images/temporal_transport.svg",
-    "sha256": "97c8db14930e90782102a4f86d43081658239351bdacf42ed05aa3bcf7a8f6cd",
+    "sha256": "3e1f1212e975002db6d337df4f59c6e9e671e8c9a14f4b497e34dec8b9f53a60",
     "source_identity": "sha256:97c8db14930e90782102a4f86d43081658239351bdacf42ed05aa3bcf7a8f6cd",
     "evidence": "Current manuscript: unchanged source measurements, common panel geometry and restrained texture.",
-    "bytes": 23609,
-    "transformation": "none; byte-identical current manuscript figure"
+    "bytes": 42733,
+    "transformation": "Embedded raster layer redrawn as SVG paths for the website."
   },
   {
     "path": "static/images/foundation_robotwin.png",
