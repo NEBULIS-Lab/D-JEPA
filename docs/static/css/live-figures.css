@@ -18,8 +18,6 @@
 .paper-layout[data-focused]>.diagram-art{mask:var(--stage-mask)}
 .paper-layout [data-focus-step]{opacity:0;transition:opacity .25s ease}
 .paper-layout [data-focus-step].current{opacity:1}
-.paper-layout .focus-edges{fill:none;stroke:#813e87;stroke-width:1.6}
-:root[data-theme=dark] .paper-layout .focus-edges{stroke:#ffd7ff}
 .pusht-pose .pose-goal{fill:#95ee95}.pusht-pose .pose-block{fill:#92a4b7}.pusht-pose .pose-pusher{fill:#4a75e8}
 :root[data-theme=dark] .pusht-pose .pose-goal{fill:#82c997}
 :root[data-theme=dark] .pusht-pose .pose-block{fill:#c0cfde}
@@ -31,17 +29,51 @@
 :root[data-theme=dark] .paper-layout text[data-night-ink=bright]{fill:#fff8fc}
 :root[data-theme=dark] .paper-layout .signal-mark{fill:color-mix(in srgb,var(--source-ink) 75%,#f2ecfa)}
 :root[data-theme=dark] .paper-layout .distance-ink{stop-color:color-mix(in srgb,var(--source-ink) 62%,#9d73bc)}
-.native-method .operation-beat{fill:none;stroke:var(--ours);stroke-width:1.2;stroke-linecap:round;stroke-dasharray:1;opacity:0;pointer-events:none}
-.native-method .lit .operation-beat{animation:dj-read 920ms ease-out calc(var(--beat)*1.17) both}
-.native-method .lit .pusht-pose{animation:dj-pose-read 995ms ease-out calc(var(--beat)*1.17) backwards}
-.native-method .lit .radius-band{animation:dj-radius-read 995ms ease-out calc(var(--beat)*1.17) backwards;transform-box:fill-box;transform-origin:center}
-@keyframes dj-read{0%{stroke-dashoffset:1;opacity:0}18%{opacity:.92}70%{stroke-dashoffset:0;opacity:.92}100%{stroke-dashoffset:0;opacity:0}}
-@keyframes dj-pose-read{0%{opacity:.64}45%{opacity:1;filter:drop-shadow(0 0 1px var(--blue))}100%{filter:none}}
-@keyframes dj-radius-read{from{opacity:.55;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
-.paper-layout[data-held] .lit :is(.pulse,.operation-beat,.pusht-pose,.radius-band){animation-play-state:paused}
-.native-method .pulse{opacity:0;pointer-events:none}
-.native-method .lit .pulse{opacity:1;animation:dj-transfer 1.52s ease-in-out calc(var(--travel-delay,0ms)*1.17) both}
-@keyframes dj-transfer{0%{stroke-dashoffset:10;opacity:0}18%{opacity:1}90%{opacity:.9}100%{stroke-dashoffset:-101;opacity:0}}
+.paper-layout .method-flow [data-focus-step]{display:none}
+.paper-layout .method-flow .current[data-focus-step]{display:inline}
+.method-flow path,.method-flow circle{
+  stroke-linecap:round;stroke-linejoin:round;
+  animation-duration:var(--span);animation-delay:calc(var(--at) - var(--seek,0ms));animation-fill-mode:both
+}
+.method-flow :is(.activation,.ripple){stroke:var(--tone);stroke-width:2;fill:var(--tone);fill-opacity:.1;animation-name:dj-arrive}
+.method-flow :is(.trail,.packet){fill:none;stroke:var(--tone);stroke-width:5;stroke-dasharray:24 124;animation-name:dj-pass;animation-timing-function:linear}
+.method-flow .packet{stroke:color-mix(in srgb,var(--tone) 54%,white);stroke-width:2.6;stroke-dasharray:8 124}
+.method-flow .scan{fill:none;animation-name:dj-scan;animation-timing-function:ease-in-out}
+.method-flow .ripple{fill:none;transform-box:fill-box;transform-origin:center;animation-name:dj-ripple}
+.paper-layout [data-cue].active-cue{
+  transform-origin:center;transform-box:fill-box;
+  animation:dj-token 720ms ease-out calc(var(--at) - var(--seek,0ms)) both
+}
+.paper-layout .cue-expose.active-cue{animation-name:dj-expose}
+.paper-layout .cue-radius.active-cue{animation-name:dj-radius;animation-duration:1150ms}
+@keyframes dj-expose{from{opacity:.3}45%,100%{opacity:1}}
+@keyframes dj-token{
+  0%{transform:scale(.86);opacity:.42}
+  40%{transform:scale(1.11);opacity:1}
+  100%{transform:scale(1)}
+}
+@keyframes dj-radius{from{opacity:.28;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+.paper-layout[data-held] :is(.method-flow *,.active-cue){animation-play-state:paused}
+@keyframes dj-arrive{
+  0%{opacity:0;fill-opacity:0}
+  24%{opacity:1;fill-opacity:.22;stroke-width:2.6}
+  100%{opacity:.62;fill-opacity:.06;stroke-width:1.4}
+}
+@keyframes dj-pass{
+  0%{stroke-dashoffset:24;opacity:0}
+  21%,74%{opacity:1}
+  100%{stroke-dashoffset:-100;opacity:0}
+}
+@keyframes dj-scan{
+  0%{transform:translateX(0);opacity:0}
+  20%,76%{opacity:.43}
+  100%{transform:translateX(var(--sweep));opacity:0}
+}
+@keyframes dj-ripple{
+  0%{transform:scale(.68);opacity:0}
+  30%{opacity:1}
+  100%{transform:scale(1.76);opacity:0}
+}
 .vector-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,1480px);max-width:96vw;max-height:94dvh;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 20px 90px #0005}
 .vector-dialog::backdrop{background:#100d18ad;backdrop-filter:blur(6px)}
 .vector-head,.vector-tools,.vector-steps{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
@@ -53,4 +85,4 @@
 .vector-scroll{overflow:auto;max-height:70dvh;overscroll-behavior:contain;border-top:1px solid var(--line);padding-block:8px}
 .vector-frame{margin-inline:auto}
 @media(max-width:650px){.method-pair{grid-template-columns:1fr}.vector-scroll{max-height:58dvh}.vector-head,.vector-steps:not(:empty){padding-inline:.7rem}.vector-steps button{font-size:.75rem}}
-@media(prefers-reduced-motion:reduce){.native-method .pulse,.native-method .operation-beat{display:none}.paper-layout [data-focus-step]{transition:none}.native-method .lit :is(.radius-band,.pusht-pose){animation:none}}
+@media(prefers-reduced-motion:reduce){.paper-layout [data-focus-step]{transition:none}.method-flow path,.method-flow circle,.paper-layout [data-cue].active-cue{animation:none}.method-flow :is(.trail,.packet,.scan,.ripple){display:none}}
