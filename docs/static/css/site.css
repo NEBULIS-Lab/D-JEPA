@@ -77,13 +77,13 @@ nav a { font-size: var(--text-small); color: var(--muted); text-decoration: none
 .hero-statement { max-width: 900px; margin: 0 auto 2rem; font-size: var(--text-large); line-height: 1.55; font-weight: 550; color: var(--link); text-wrap: balance; }
 .hero-venue {
   display: flex; align-items: center; justify-content: center; gap: .75rem;
-  margin: -.35rem auto .85rem; color: #83348e;
-  font-size: clamp(1.25rem, 1.75vw, 1.5rem); font-weight: 800;
-  letter-spacing: .065em; line-height: 1.4rem;
+  margin: -.35rem auto .85rem; color: #845083;
+  font-size: clamp(1.125rem, 1.45vw, 1.25rem); font-weight: 650;
+  letter-spacing: .045em; line-height: 1.4rem;
 }
-:root[data-theme="dark"] .hero-venue { color: var(--gold); }
+:root[data-theme="dark"] .hero-venue { color: #e6bc8c; }
 .hero-venue::before, .hero-venue::after {
-  content: ""; width: clamp(2rem, 6vw, 5rem); height: 2px; border-radius: 1px;
+  content: ""; width: clamp(1.75rem, 4.5vw, 3.5rem); height: 1px; opacity: .65;
   background: linear-gradient(90deg, transparent, currentColor);
 }
 .hero-venue::after { transform: scaleX(-1); }
