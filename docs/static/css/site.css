@@ -75,6 +75,15 @@ nav a { font-size: var(--text-small); color: var(--muted); text-decoration: none
   :root[data-theme="dark"] .gradient-text { background-image: var(--gradient); }
 }
 .hero-statement { max-width: 900px; margin: 0 auto 2rem; font-size: var(--text-large); line-height: 1.55; font-weight: 550; color: var(--link); text-wrap: balance; }
+.hero-venue {
+  display: flex; align-items: center; justify-content: center; gap: .75rem;
+  margin: -.35rem auto .85rem; color: var(--link); font-weight: 500; line-height: 1.4;
+}
+.hero-venue strong { font-weight: 750; letter-spacing: .035em; }
+.hero-venue::before, .hero-venue::after {
+  content: ""; width: clamp(1.5rem, 5vw, 4rem); height: 2px; border-radius: 1px; background: var(--gradient);
+}
+.hero-venue::after { transform: scaleX(-1); }
 .hero-authors { max-width: 100%; margin: -.15rem auto .7rem; padding-block: .2rem; display: flex; flex-wrap: nowrap; justify-content: safe center; column-gap: clamp(.75rem, 1.5vw, 1.35rem); overflow-x: auto; font-size: var(--text-body); font-weight: 600; line-height: 1.45; }
 .hero-authors span { flex: 0 0 auto; white-space: nowrap; }
 .hero-authors sup, .hero-affiliations sup { position: relative; top: -.15em; margin-left: .08em; font-size: .68em; color: var(--link); }
